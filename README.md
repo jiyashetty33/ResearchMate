@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # ResearchMate AI
 
 **AI-Powered Research Paper Analysis and Learning Platform**
@@ -79,3 +80,6 @@ Currently in the planning and frontend development phase.
 ---
 
 **ResearchMate AI – Making Research Paper Learning Easier.**
+=======
+# ResearchMate
+>>>>>>> 4c0d65864b42f2f9cac2cef2134391d3468b64b4
