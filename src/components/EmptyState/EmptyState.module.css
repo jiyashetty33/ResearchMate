@@ -1,0 +1,47 @@
+.emptyState {
+  width: 100%;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px 20px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  background: #ffffff;
+  font-family: Inter, sans-serif;
+  text-align: center;
+  color: #0f172a;
+}
+
+.icon {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: #eff6ff;
+  color: #1e3a8a;
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.description {
+  max-width: 480px;
+  margin: 0;
+  color: #64748b;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.action {
+  margin-top: 8px;
+}
