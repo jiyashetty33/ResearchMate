@@ -61,14 +61,49 @@ Mock data will be used to demonstrate the screens and user flow.
 
 Real backend integration, PDF processing, and AI-powered responses are planned for future development and are not included in the current milestone.
 
+## Run the Frontend
+
+Requirements: Node.js 20.9 or newer and npm.
+
+```bash
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) to explore the landing page and student workspace.
+
+To check the production build and lint the project:
+
+```bash
+npm run build
+npm run lint
+```
+
+## Frontend Routes
+
+- `/` — landing page
+- `/dashboard` — student workspace and sample paper
+- `/upload` — select a PDF and continue to the sample analysis
+- `/analysis` — structured sample paper analysis
+- `/chat` — suggested questions and mock answers
+
+The upload interaction validates and displays a PDF filename locally. The analysis and question responses use clearly labelled mock content; no file is uploaded, parsed, or sent to an AI service.
+
 ## Project Structure
 
 ```text
 ResearchMate/
 ├── app/
+│   ├── analysis/
+│   ├── chat/
+│   ├── dashboard/
+│   ├── upload/
+│   ├── globals.css
+│   ├── layout.tsx
+│   └── page.tsx
 ├── components/
-├── context/
-├── public/
+├── lib/
+│   └── mock-data.ts
 ├── README.md
 ├── PRODUCT-ASSUMPTIONS.md
 ├── DESIGN-SYSTEM.md
