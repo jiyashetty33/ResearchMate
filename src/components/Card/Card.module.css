@@ -1,0 +1,40 @@
+.card {
+  width: 100%;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  font-family: Inter, sans-serif;
+  color: #0f172a;
+  overflow: hidden;
+}
+
+.header {
+  padding: 20px 20px 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.subtitle {
+  margin-top: 4px;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.content {
+  padding: 20px;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.footer {
+  padding: 16px 20px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+}

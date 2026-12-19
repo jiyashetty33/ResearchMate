@@ -1,0 +1,28 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  min-height: 24px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: Inter, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.uploaded {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.processing {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.analyzed {
+  background: #dcfce7;
+  color: #166534;
+}
