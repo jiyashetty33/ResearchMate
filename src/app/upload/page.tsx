@@ -33,18 +33,46 @@ export default function UploadPage() {
       setSaving(true);
       setError("");
 
+      // Send PDF to the extraction API.
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+
+      const response = await fetch("/api/upload-pdf", {
+        method: "POST",
+        body: formData,
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "PDF extraction failed.");
+      }
+
+      // Save extracted text temporarily for the chat.
+      sessionStorage.setItem(
+        "researchmatePdfText",
+        result.text
+      );
+
+      sessionStorage.setItem(
+        "researchmateFileName",
+        selectedFile.name
+      );
+
+      // Save paper metadata in Firebase.
       const paperId = await createPaper(
         selectedFile.name.replace(/\.pdf$/i, ""),
         selectedFile.name
       );
 
-      sessionStorage.setItem("researchmateFileName", selectedFile.name);
       sessionStorage.setItem("researchmatePaperId", paperId);
 
       router.push("/analysis");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Failed to save research paper."
+        err instanceof Error
+          ? err.message
+          : "Failed to process research paper."
       );
     } finally {
       setSaving(false);
@@ -66,7 +94,9 @@ export default function UploadPage() {
           </p>
 
           <section className={styles.card}>
-            <h2 className={styles.cardTitle}>Select your research paper</h2>
+            <h2 className={styles.cardTitle}>
+              Select your research paper
+            </h2>
 
             <p className={styles.description}>
               Choose a PDF file from your device. Maximum allowed size is 10 MB.
@@ -76,6 +106,7 @@ export default function UploadPage() {
               onFileSelected={handleFileSelected}
               onError={handleError}
               maxSizeMB={10}
+              disabled={saving}
             />
 
             {error && <p role="alert">{error}</p>}
@@ -86,13 +117,13 @@ export default function UploadPage() {
                 disabled={!selectedFile || saving}
                 onClick={handleContinue}
               >
-                {saving ? "Saving..." : "Continue to Analysis →"}
+                {saving ? "Processing PDF..." : "Continue to Analysis →"}
               </button>
             </div>
 
             <p className={styles.note}>
-              Your paper details are saved in Firebase. Actual PDF storage
-              and AI analysis will be integrated separately.
+              Your paper details are saved in Firebase. Extracted PDF text
+              is temporarily stored in this browser session.
             </p>
           </section>
 
