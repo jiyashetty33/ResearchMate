@@ -3,14 +3,18 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar/Navbar";
 import PDFUpload from "@/components/PDFUpload/PDFUpload";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import { createPaper } from "@/lib/papers";
 import styles from "./upload.module.css";
 
 export default function UploadPage() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const router = useRouter();
 
   function handleFileSelected(file: File) {
     setSelectedFile(file);
@@ -20,6 +24,31 @@ export default function UploadPage() {
   function handleError(message: string) {
     setSelectedFile(null);
     setError(message);
+  }
+
+  async function handleContinue() {
+    if (!selectedFile) return;
+
+    try {
+      setSaving(true);
+      setError("");
+
+      const paperId = await createPaper(
+        selectedFile.name.replace(/\.pdf$/i, ""),
+        selectedFile.name
+      );
+
+      sessionStorage.setItem("researchmateFileName", selectedFile.name);
+      sessionStorage.setItem("researchmatePaperId", paperId);
+
+      router.push("/analysis");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to save research paper."
+      );
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -54,25 +83,16 @@ export default function UploadPage() {
             <div className={styles.actions}>
               <button
                 className={styles.analyzeButton}
-                disabled={!selectedFile}
-                onClick={() => {
-                  if (selectedFile) {
-                    sessionStorage.setItem(
-                      "researchmateFileName",
-                      selectedFile.name
-                    );
-                    window.location.href = "/analysis";
-                  }
-                }}
+                disabled={!selectedFile || saving}
+                onClick={handleContinue}
               >
-                Continue to Analysis →
+                {saving ? "Saving..." : "Continue to Analysis →"}
               </button>
             </div>
 
             <p className={styles.note}>
-              Note: This is a frontend demonstration. The selected PDF is
-              validated in your browser, but its contents are not yet uploaded
-              to an AI service or analysed.
+              Your paper details are saved in Firebase. Actual PDF storage
+              and AI analysis will be integrated separately.
             </p>
           </section>
 
@@ -84,4 +104,3 @@ export default function UploadPage() {
     </ProtectedRoute>
   );
 }
-
