@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 
 interface OpenAlexWork {
   id: string;
@@ -16,6 +17,8 @@ interface OpenAlexWork {
 }
 
 export async function GET(request: Request) {
+  await connection();
+
   try {
     const { searchParams } = new URL(request.url);
     const query = searchParams.get("q")?.trim();
