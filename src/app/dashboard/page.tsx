@@ -1,49 +1,47 @@
 
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar/Navbar";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import styles from "./dashboard.module.css";
-
-const papers = [
-  {
-    id: 1,
-    title: "Artificial Intelligence in Healthcare",
-    description:
-      "Explores how AI techniques improve medical diagnosis, patient monitoring, and healthcare decision-making.",
-    authors: "Research Team",
-    year: 2025,
-    status: "Analysis available",
-  },
-  {
-    id: 2,
-    title: "Machine Learning for Smart Agriculture",
-    description:
-      "Studies machine learning techniques for crop monitoring, disease detection, and agricultural productivity.",
-    authors: "Research Team",
-    year: 2024,
-    status: "Ready to analyse",
-  },
-  {
-    id: 3,
-    title: "Renewable Energy Prediction Using AI",
-    description:
-      "Examines intelligent prediction methods for improving renewable energy generation and efficiency.",
-    authors: "Research Team",
-    year: 2025,
-    status: "Ready to analyse",
-  },
-  {
-    id: 4,
-    title: "Deep Learning in Image Processing",
-    description:
-      "Introduces deep learning applications for image classification, recognition, and feature extraction.",
-    authors: "Research Team",
-    year: 2024,
-    status: "Ready to analyse",
-  },
-];
+import { getPapers, deletePaper, type ResearchPaper } from "@/lib/papers";
 
 export default function DashboardPage() {
+  const [papers, setPapers] = useState<ResearchPaper[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  async function loadPapers() {
+    try {
+      setLoading(true);
+      setError("");
+      const result = await getPapers();
+      setPapers(result);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load papers.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleDelete(paperId: string) {
+    const confirmed = window.confirm("Delete this research paper?");
+    if (!confirmed) return;
+
+    try {
+      await deletePaper(paperId);
+      setPapers((current) => current.filter((paper) => paper.id !== paperId));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete paper.");
+    }
+  }
+
+  useEffect(() => {
+    loadPapers();
+  }, []);
+
   return (
     <ProtectedRoute>
       <div className={styles.page}>
@@ -67,14 +65,14 @@ export default function DashboardPage() {
           <section className={styles.stats}>
             <article className={styles.statCard}>
               <p className={styles.statLabel}>Total Research Papers</p>
-              <h2 className={styles.statValue}>04</h2>
-              <p className={styles.statNote}>Sample papers available</p>
+              <h2 className={styles.statValue}>{papers.length}</h2>
+              <p className={styles.statNote}>Your saved papers</p>
             </article>
 
             <article className={styles.statCard}>
               <p className={styles.statLabel}>Papers Analysed</p>
-              <h2 className={styles.statValue}>01</h2>
-              <p className={styles.statNote}>Sample analysis available</p>
+              <h2 className={styles.statValue}>0</h2>
+              <p className={styles.statNote}>Analysis tracking coming soon</p>
             </article>
 
             <article className={styles.statCard}>
@@ -92,27 +90,56 @@ export default function DashboardPage() {
               </Link>
             </div>
 
-            <div className={styles.paperGrid}>
-              {papers.map((paper) => (
-                <article className={styles.paperCard} key={paper.id}>
-                  <h3 className={styles.paperTitle}>{paper.title}</h3>
+            {loading && <p>Loading your research papers...</p>}
 
-                  <p className={styles.paperDescription}>
-                    {paper.description}
-                  </p>
+            {error && (
+              <div>
+                <p role="alert">{error}</p>
+                <button onClick={loadPapers}>Try again</button>
+              </div>
+            )}
 
-                  <p className={styles.paperMeta}>
-                    {paper.authors} · {paper.year}
-                  </p>
+            {!loading && !error && papers.length === 0 && (
+              <p>
+                No research papers saved yet. Upload your first paper to get
+                started!
+              </p>
+            )}
 
-                  <p className={styles.statNote}>{paper.status}</p>
+            {!loading && !error && papers.length > 0 && (
+              <div className={styles.paperGrid}>
+                {papers.map((paper) => (
+                  <article className={styles.paperCard} key={paper.id}>
+                    <h3 className={styles.paperTitle}>{paper.title}</h3>
 
-                  <Link href="/analysis" className={styles.paperLink}>
-                    View Analysis →
-                  </Link>
-                </article>
-              ))}
-            </div>
+                    <p className={styles.paperDescription}>
+                      {paper.fileName}
+                    </p>
+
+                    <p className={styles.paperMeta}>
+                      Saved on{" "}
+                      {new Date(paper.createdAt).toLocaleDateString()}
+                    </p>
+
+                    <p className={styles.statNote}>Saved in Firebase</p>
+
+                    <div>
+                      <Link href="/analysis" className={styles.paperLink}>
+                        View Analysis →
+                      </Link>
+
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(paper.id)}
+                        style={{ marginLeft: "16px" }}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </section>
         </main>
       </div>
