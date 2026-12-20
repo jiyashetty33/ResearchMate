@@ -92,8 +92,19 @@ function AnalysisContent() {
               result && typeof result === "object" && "error" in result
                 ? result.error
                 : undefined;
+            const invalidFields =
+              result &&
+              typeof result === "object" &&
+              "invalidFields" in result &&
+              Array.isArray(result.invalidFields)
+                ? result.invalidFields.filter(
+                    (field): field is string => typeof field === "string"
+                  )
+                : [];
             throw new Error(
-              typeof message === "string"
+              invalidFields.length > 0
+                ? `The AI response was incomplete for: ${invalidFields.join(", ")}. Please retry.`
+                : typeof message === "string"
                 ? message
                 : "Unable to analyze this paper."
             );

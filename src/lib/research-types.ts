@@ -159,11 +159,18 @@ export function isResearchAnalysis(value: unknown): value is ResearchAnalysis {
   ];
 
   return (
-    stringFields.every((field) => typeof record[field] === "string") &&
+    stringFields.every(
+      (field) =>
+        typeof record[field] === "string" &&
+        record[field].trim().length > 0
+    ) &&
     arrayFields.every(
       (field) =>
         Array.isArray(record[field]) &&
-        record[field].every((item) => typeof item === "string")
+        record[field].length > 0 &&
+        record[field].every(
+          (item) => typeof item === "string" && item.trim().length > 0
+        )
     )
   );
 }

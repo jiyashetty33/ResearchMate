@@ -1,4 +1,7 @@
-import { generatePaperAnalysis } from "@/lib/research-ai";
+import {
+  generatePaperAnalysis,
+  InvalidPaperAnalysisResponseError,
+} from "@/lib/research-ai";
 import {
   ApiRequestError,
   getAuthenticatedUserId,
@@ -33,6 +36,18 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof ApiRequestError) {
       return Response.json({ error: error.message }, { status: error.status });
+    }
+
+    if (error instanceof InvalidPaperAnalysisResponseError) {
+      return Response.json(
+        {
+          error:
+            "The AI could not return a complete analysis after retrying. Please try again.",
+          code: "INCOMPLETE_ANALYSIS",
+          invalidFields: error.invalidFields,
+        },
+        { status: 502 }
+      );
     }
 
     console.error("Paper analysis error:", error);
