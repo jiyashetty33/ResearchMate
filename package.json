@@ -9,6 +9,8 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@langchain/core": "^1.5.6",
+    "@langchain/google": "^0.2.22",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
