@@ -1,0 +1,160 @@
+
+.page {
+  min-height: 100vh;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.container {
+  width: min(1100px, 92%);
+  margin: 0 auto;
+  padding: 35px 0 50px;
+}
+
+.heading {
+  color: #1e3a8a;
+  font-size: 30px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #64748b;
+  font-size: 15px;
+  margin-bottom: 25px;
+}
+
+.searchCard {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.searchForm {
+  display: flex;
+  gap: 12px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 15px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  outline: none;
+  font-size: 14px;
+}
+
+.input:focus {
+  border-color: #1e3a8a;
+}
+
+.searchButton {
+  padding: 13px 22px;
+  border: none;
+  border-radius: 9px;
+  background: #1e3a8a;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.searchButton:hover {
+  background: #172554;
+}
+
+.searchButton:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+.results {
+  margin-top: 30px;
+}
+
+.resultHeading {
+  color: #1e3a8a;
+  font-size: 20px;
+  margin-bottom: 18px;
+}
+
+.paperCard {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 15px;
+}
+
+.paperTitle {
+  color: #1e3a8a;
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.paperDetails {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.8;
+  margin-bottom: 12px;
+}
+
+.paperLink {
+  display: inline-block;
+  margin: 5px 15px 0 0;
+  color: #1e3a8a;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.paperLink:hover {
+  text-decoration: underline;
+}
+
+.message {
+  margin-top: 20px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.error {
+  margin-top: 20px;
+  color: #dc2626;
+  font-size: 14px;
+}
+
+.backLink {
+  display: inline-block;
+  margin-top: 22px;
+  color: #1e3a8a;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .heading {
+    font-size: 25px;
+  }
+
+  .searchForm {
+    flex-direction: column;
+  }
+
+  .searchButton {
+    width: 100%;
+  }
+
+  .searchCard {
+    padding: 16px;
+  }
+}
