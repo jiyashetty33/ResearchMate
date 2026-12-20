@@ -46,23 +46,41 @@
   overflow-wrap: anywhere;
 }
 
-.demoNote {
-  background: #f0fdfa;
-  border: 1px solid #99f6e4;
-  color: #0f766e;
-  padding: 15px;
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 1.6;
-  margin-bottom: 24px;
-}
-
 .actions {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 15px;
   margin-top: 28px;
+}
+
+.status,
+.message,
+.error {
+  margin: 24px 0;
+  padding: 16px;
+  border-radius: 8px;
+  line-height: 1.6;
+}
+
+.status {
+  color: #1e3a8a;
+  background: #eff6ff;
+}
+
+.message {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  color: #475569;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
 }
 
 .button {

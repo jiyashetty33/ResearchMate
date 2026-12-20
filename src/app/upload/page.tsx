@@ -7,7 +7,10 @@ import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar/Navbar";
 import PDFUpload from "@/components/PDFUpload/PDFUpload";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import { createPaper } from "@/lib/papers";
+import { createPaper, deletePaperRecord } from "@/lib/papers";
+import { authenticatedFetch } from "@/lib/api-client";
+import { savePaperContent } from "@/lib/paper-content";
+import { useAuth } from "@/context/AuthContext";
 import styles from "./upload.module.css";
 
 export default function UploadPage() {
@@ -15,6 +18,7 @@ export default function UploadPage() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const router = useRouter();
+  const { user } = useAuth();
 
   function handleFileSelected(file: File) {
     setSelectedFile(file);
@@ -28,6 +32,10 @@ export default function UploadPage() {
 
   async function handleContinue() {
     if (!selectedFile) return;
+    if (!user) {
+      setError("Please sign in again before uploading a paper.");
+      return;
+    }
 
     try {
       setSaving(true);
@@ -37,37 +45,60 @@ export default function UploadPage() {
       const formData = new FormData();
       formData.append("file", selectedFile);
 
-      const response = await fetch("/api/upload-pdf", {
+      const response = await authenticatedFetch("/api/upload-pdf", {
         method: "POST",
         body: formData,
       });
 
-      const result = await response.json();
+      const result: unknown = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || "PDF extraction failed.");
+        const message =
+          result && typeof result === "object" && "error" in result
+            ? result.error
+            : undefined;
+        throw new Error(
+          typeof message === "string" ? message : "PDF extraction failed."
+        );
       }
 
-      // Save extracted text temporarily for the chat.
-      sessionStorage.setItem(
-        "researchmatePdfText",
-        result.text
-      );
+      if (
+        !result ||
+        typeof result !== "object" ||
+        !("text" in result) ||
+        typeof result.text !== "string"
+      ) {
+        throw new Error("The PDF service returned no extracted text.");
+      }
 
-      sessionStorage.setItem(
-        "researchmateFileName",
-        selectedFile.name
-      );
-
-      // Save paper metadata in Firebase.
+      const truncated =
+        "truncated" in result &&
+        typeof result.truncated === "boolean" &&
+        result.truncated;
       const paperId = await createPaper(
         selectedFile.name.replace(/\.pdf$/i, ""),
         selectedFile.name
       );
 
-      sessionStorage.setItem("researchmatePaperId", paperId);
+      try {
+        await savePaperContent(user.uid, paperId, {
+          fileName: selectedFile.name,
+          text: result.text,
+          truncated,
+        });
+      } catch (storageError) {
+        try {
+          await deletePaperRecord(paperId);
+        } catch {
+          throw new Error(
+            "The paper text could not be saved in this browser, and its Firebase record could not be removed."
+          );
+        }
 
-      router.push("/analysis");
+        throw storageError;
+      }
+
+      router.push(`/analysis?paperId=${encodeURIComponent(paperId)}`);
     } catch (err) {
       setError(
         err instanceof Error
@@ -122,8 +153,8 @@ export default function UploadPage() {
             </div>
 
             <p className={styles.note}>
-              Your paper details are saved in Firebase. Extracted PDF text
-              is temporarily stored in this browser session.
+              Paper details are saved in Firebase. Extracted text stays in this
+              browser and is not uploaded to Firebase.
             </p>
           </section>
 

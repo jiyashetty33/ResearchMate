@@ -1,10 +1,17 @@
 import "pdf-parse/worker";
 import { PDFParse } from "pdf-parse";
+import { getAuthenticatedUserId } from "@/lib/server-auth";
 
 export async function POST(request: Request) {
   let parser: PDFParse | undefined;
 
   try {
+    const userId = await getAuthenticatedUserId(request);
+
+    if (!userId) {
+      return Response.json({ error: "Please sign in to upload a paper." }, { status: 401 });
+    }
+
     const formData = await request.formData();
     const file = formData.get("file");
 
@@ -27,12 +34,18 @@ export async function POST(request: Request) {
 
     if (file.size > 10 * 1024 * 1024) {
       return Response.json(
-        { error: "PDF must be smaller than 10 MB." },
+        { error: "PDF must be 10 MB or smaller." },
         { status: 400 }
       );
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
+    if (!buffer.subarray(0, 1024).includes(Buffer.from("%PDF-"))) {
+      return Response.json(
+        { error: "The selected file is not a valid PDF document." },
+        { status: 400 }
+      );
+    }
 
     parser = new PDFParse({
       data: new Uint8Array(buffer),
@@ -45,7 +58,7 @@ export async function POST(request: Request) {
       return Response.json(
         {
           error:
-            "No readable text found. This PDF may be scanned or image-based.",
+            "No selectable text was found. This PDF may be scanned or image-based; OCR is required before it can be analysed.",
         },
         { status: 422 }
       );
@@ -62,6 +75,16 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("PDF extraction error:", error);
+
+    if (
+      error instanceof Error &&
+      /invalid pdf structure|missing pdf|format error/i.test(error.message)
+    ) {
+      return Response.json(
+        { error: "The PDF is damaged or could not be read. Please choose another PDF." },
+        { status: 422 }
+      );
+    }
 
     return Response.json(
       { error: "Failed to extract text from the PDF." },

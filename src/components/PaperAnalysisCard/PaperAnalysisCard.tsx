@@ -1,63 +1,67 @@
 import type { ReactNode } from "react";
+import type { ResearchAnalysis } from "@/lib/research-types";
 import styles from "./PaperAnalysisCard.module.css";
 
 export interface PaperAnalysisCardProps {
-  title: ReactNode;
-  abstract: ReactNode;
-  problemStatement: ReactNode;
-  objectives: ReactNode[];
-  methodology: ReactNode;
-  keyFindings: ReactNode[];
-  conclusion: ReactNode;
+  analysis: ResearchAnalysis;
   className?: string;
 }
 
 interface SectionProps {
   title: string;
-  children: ReactNode;
-  list?: boolean;
+  content: ReactNode | ReactNode[];
 }
 
-function Section({ title, children, list = false }: SectionProps) {
+function Section({ title, content }: SectionProps) {
   return (
     <section className={styles.section}>
       <h3 className={styles.sectionTitle}>{title}</h3>
-      {list ? <ul className={styles.list}>{children}</ul> : <div>{children}</div>}
+      {Array.isArray(content) ? (
+        <ul className={styles.list}>
+          {content.map((item, index) => (
+            <li key={`${title}-${index}`}>{item}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className={styles.text}>{content}</p>
+      )}
     </section>
   );
 }
 
 export default function PaperAnalysisCard({
-  title,
-  abstract,
-  problemStatement,
-  objectives,
-  methodology,
-  keyFindings,
-  conclusion,
+  analysis,
   className = "",
 }: PaperAnalysisCardProps) {
+  const sections: Array<[string, ReactNode | ReactNode[]]> = [
+    ["Abstract", analysis.abstract],
+    ["Introduction", analysis.introduction],
+    ["Problem Statement", analysis.problemStatement],
+    ["Research Objectives", analysis.researchObjectives],
+    ["Existing System", analysis.existingSystem],
+    ["Proposed System", analysis.proposedSystem],
+    ["Methodology", analysis.methodology],
+    ["Technologies Used", analysis.technologiesUsed],
+    ["System Architecture", analysis.systemArchitecture],
+    ["Experimental Setup", analysis.experimentalSetup],
+    ["Results and Findings", analysis.resultsAndFindings],
+    ["Advantages", analysis.advantages],
+    ["Limitations", analysis.limitations],
+    ["Research Gap", analysis.researchGap],
+    ["Future Scope", analysis.futureScope],
+    ["Conclusion", analysis.conclusion],
+  ];
+
   return (
     <article className={`${styles.card}${className ? ` ${className}` : ""}`}>
       <header className={styles.header}>
-        <h2 className={styles.title}>{title}</h2>
+        <h2 className={styles.title}>{analysis.paperTitle}</h2>
       </header>
 
       <div className={styles.content}>
-        <Section title="Abstract">{abstract}</Section>
-        <Section title="Problem Statement">{problemStatement}</Section>
-        <Section title="Objectives" list>
-          {objectives.map((objective, index) => (
-            <li key={index}>{objective}</li>
-          ))}
-        </Section>
-        <Section title="Methodology">{methodology}</Section>
-        <Section title="Key Findings" list>
-          {keyFindings.map((finding, index) => (
-            <li key={index}>{finding}</li>
-          ))}
-        </Section>
-        <Section title="Conclusion">{conclusion}</Section>
+        {sections.map(([title, content]) => (
+          <Section key={title} title={title} content={content} />
+        ))}
       </div>
     </article>
   );

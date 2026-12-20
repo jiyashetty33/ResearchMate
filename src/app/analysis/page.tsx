@@ -1,23 +1,150 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import Navbar from "@/components/Navbar/Navbar";
 import PaperAnalysisCard from "@/components/PaperAnalysisCard/PaperAnalysisCard";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import { authenticatedFetch } from "@/lib/api-client";
+import { getPaper, updatePaper } from "@/lib/papers";
+import {
+  getPaperContent,
+  savePaperAnalysis,
+} from "@/lib/paper-content";
+import { useAuth } from "@/context/AuthContext";
+import {
+  isResearchAnalysis,
+  type ResearchAnalysis,
+} from "@/lib/research-types";
 import styles from "./analysis.module.css";
 
-export default function AnalysisPage() {
-  const [fileName, setFileName] = useState("Sample Research Paper.pdf");
+type PageState =
+  | { status: "loading" }
+  | {
+      status: "ready";
+      paperId: string;
+      userId: string;
+      fileName: string;
+      truncated: boolean;
+      analysis: ResearchAnalysis;
+    }
+  | { status: "missing"; message: string }
+  | { status: "error"; message: string };
+
+function AnalysisContent() {
+  const [state, setState] = useState<PageState>({ status: "loading" });
+  const { user } = useAuth();
+  const searchParams = useSearchParams();
+  const requestedPaperId = searchParams.get("paperId");
 
   useEffect(() => {
-    const savedFileName = sessionStorage.getItem("researchmateFileName");
+    if (!user) return;
+    const userId = user.uid;
+    let cancelled = false;
 
-    if (savedFileName) {
-      setFileName(savedFileName);
+    async function loadAnalysis() {
+      await Promise.resolve();
+      const paperId = requestedPaperId;
+      if (!paperId) {
+        setState({
+          status: "missing",
+          message: "Choose a saved paper from your dashboard to view its analysis.",
+        });
+        return;
+      }
+
+      try {
+        const [paper, stored] = await Promise.all([
+          getPaper(paperId),
+          getPaperContent(userId, paperId),
+        ]);
+
+        if (!paper) {
+          setState({
+            status: "missing",
+            message: "This paper is no longer in your library.",
+          });
+          return;
+        }
+
+        if (!stored?.text) {
+          setState({
+            status: "missing",
+            message:
+              "The PDF text is not available in this browser. Upload the paper again to generate or revisit its analysis.",
+          });
+          return;
+        }
+
+        let analysis = stored.analysis;
+        if (!analysis) {
+          const response = await authenticatedFetch("/api/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ documentText: stored.text }),
+          });
+          const result: unknown = await response.json();
+
+          if (!response.ok) {
+            const message =
+              result && typeof result === "object" && "error" in result
+                ? result.error
+                : undefined;
+            throw new Error(
+              typeof message === "string"
+                ? message
+                : "Unable to analyze this paper."
+            );
+          }
+
+          if (!result || typeof result !== "object" || !("analysis" in result)) {
+            throw new Error("The analysis service returned no analysis.");
+          }
+
+          if (!isResearchAnalysis(result.analysis)) {
+            throw new Error("The analysis service returned invalid analysis data.");
+          }
+
+          analysis = result.analysis;
+          await savePaperAnalysis(userId, paperId, analysis);
+          await updatePaper(paperId, { lastAnalyzedAt: Date.now() });
+        }
+
+        if (!cancelled) {
+          setState({
+            status: "ready",
+            paperId,
+            userId,
+            fileName: paper.fileName,
+            truncated: stored.truncated ?? false,
+            analysis,
+          });
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setState({
+            status: "error",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Unable to load the paper analysis.",
+          });
+        }
+      }
     }
-  }, []);
+
+    void loadAnalysis();
+    return () => {
+      cancelled = true;
+    };
+  }, [requestedPaperId, user]);
+
+  const readyState =
+    state.status === "ready" &&
+    state.paperId === requestedPaperId &&
+    state.userId === user?.uid;
 
   return (
     <ProtectedRoute>
@@ -32,49 +159,67 @@ export default function AnalysisPage() {
             from your research paper.
           </p>
 
-          <section className={styles.paperInfo}>
-            <p className={styles.paperLabel}>Selected Research Paper</p>
-            <p className={styles.paperName}>{fileName}</p>
-          </section>
+          {(state.status === "loading" ||
+            (state.status === "ready" && !readyState)) && (
+            <p role="status" className={styles.status}>
+              ResearchMate AI is analysing the uploaded paper…
+            </p>
+          )}
 
-          <div className={styles.demoNote}>
-            <strong>Demo notice:</strong> The analysis below is sample
-            demonstration content. The uploaded PDF is not yet read or
-            analysed by an AI service.
-          </div>
+          {state.status === "missing" && (
+            <div className={styles.message} role="status">
+              <p>{state.message}</p>
+              <Link href="/upload" className={styles.button}>
+                Upload paper again
+              </Link>
+            </div>
+          )}
 
-          <PaperAnalysisCard
-            title="Artificial Intelligence in Healthcare"
-            abstract="This research explores how artificial intelligence can support healthcare through medical data analysis, disease prediction and clinical decision-making."
-            problemStatement="Traditional healthcare systems may face challenges in early disease detection, medical data processing and timely diagnosis."
-            objectives={[
-              "Study the applications of AI in healthcare.",
-              "Understand how machine learning supports disease prediction.",
-              "Explore the benefits and challenges of AI-based diagnosis.",
-            ]}
-            methodology="The study reviews existing research on AI applications in healthcare and examines machine learning approaches used for analysing medical data."
-            keyFindings={[
-              "AI can assist in identifying patterns in medical data.",
-              "Machine learning can support early disease prediction.",
-              "Data quality and patient privacy remain important challenges.",
-            ]}
-            conclusion="Artificial intelligence has the potential to support healthcare professionals by improving medical data analysis and assisting clinical decisions. Further research is required to address reliability, privacy and implementation challenges."
-          />
+          {state.status === "error" && (
+            <p className={styles.error} role="alert">
+              {state.message}
+            </p>
+          )}
 
-          <div className={styles.actions}>
-            <Link href="/dashboard" className={styles.button}>
-              ← Dashboard
-            </Link>
+          {readyState && state.status === "ready" && (
+            <>
+              <section className={styles.paperInfo}>
+                <p className={styles.paperLabel}>Selected Research Paper</p>
+                <p className={styles.paperName}>{state.fileName}</p>
+              </section>
 
-            <Link
-              href="/chat"
-              className={`${styles.button} ${styles.secondaryButton}`}
-            >
-              Ask AI Questions →
-            </Link>
-          </div>
+              {state.truncated && (
+                <p className={styles.status} role="status">
+                  Only the first portion of this long paper was extracted. Some
+                  later sections may not be represented in the analysis.
+                </p>
+              )}
+
+              <PaperAnalysisCard analysis={state.analysis} />
+
+              <div className={styles.actions}>
+                <Link href="/dashboard" className={styles.button}>
+                  ← Dashboard
+                </Link>
+                <Link
+                  href={`/chat?paperId=${encodeURIComponent(state.paperId)}`}
+                  className={`${styles.button} ${styles.secondaryButton}`}
+                >
+                  Ask AI Questions →
+                </Link>
+              </div>
+            </>
+          )}
         </main>
       </div>
     </ProtectedRoute>
+  );
+}
+
+export default function AnalysisPage() {
+  return (
+    <Suspense fallback={<p role="status">Loading paper analysis…</p>}>
+      <AnalysisContent />
+    </Suspense>
   );
 }

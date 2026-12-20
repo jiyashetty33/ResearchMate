@@ -1,104 +1,57 @@
 # ResearchMate AI
-### AI-Powered Research Paper Analysis and Learning Platform
 
-## About the Project
+ResearchMate AI helps students understand research papers through PDF extraction, structured analysis, paper-aware chat, presentation generation, literature surveys, viva practice, and study materials.
 
-ResearchMate AI is a web-based platform designed to help students understand academic research papers more easily.
+## Features
 
-It aims to simplify research paper learning by providing a centralized platform where students can upload research papers, explore important information, understand complex concepts, and ask questions related to the paper.
+- Firebase email/password and Google sign-in with protected student pages.
+- Student dashboard and full paper library for opening, renaming, and deleting saved papers.
+- PDF-only upload, limited to 10 MB, with readable-text extraction through `pdf-parse`.
+- AI analysis of the uploaded paper across 17 research sections.
+- Context-retrieved Gemini chat with conversation history.
+- Editable 14-slide PPTX presentations and DOCX literature survey export.
+- OpenAlex-indexed related research with externally verified authors, years, and links.
+- Viva question bank, answer evaluation, and practice performance summary.
+- Beginner explanations, technical glossary, notes, MCQs, question sets, summaries, and study guides.
+- Firebase Realtime Database stores user-scoped paper metadata. Extracted text, analysis, chat history, and generated materials are kept in browser IndexedDB rather than Firebase.
 
-The project is inspired by existing research-assistance platforms, with an original implementation and user interface.
+## Requirements
 
-## Problem Statement
+- Node.js supported by the installed `pdf-parse` release (20.16+, 22.3+, 23+, or 24+).
+- A Firebase project configured for email/password and Google sign-in.
+- A Gemini API key.
 
-Students often face difficulties understanding academic research papers due to complex technical terminology, lengthy explanations, and unfamiliar research concepts.
+Set `GOOGLE_API_KEY` in `.env.local` for server-side Gemini access. Do not expose it through a `NEXT_PUBLIC_` variable or commit `.env.local`. The Firebase web configuration in `src/lib/firebase-config.ts` is client configuration, not a server secret.
 
-Finding specific information and understanding the main contributions of a research paper can also be time-consuming.
+## Run locally
 
-ResearchMate AI aims to make the research learning process simpler, more organized, and student-friendly.
-
-## Objectives
-
-- Make research papers easier for students to understand.
-- Provide a simple and user-friendly interface.
-- Allow students to upload research paper PDFs.
-- Organize research paper information for easier exploration.
-- Provide a dedicated question-and-answer interface.
-
-## Key Features
-
-### 1. Landing Page
-Introduces ResearchMate AI, its purpose, and its main features.
-
-### 2. Student Dashboard
-Provides a central place for students to access the platform.
-
-### 3. PDF Upload
-Provides an interface for selecting and uploading research paper PDF files.
-
-### 4. Paper Analysis
-Provides an interface to explore research paper information and analysis.
-
-### 5. AI Question & Answer
-Provides an interface for asking questions related to research papers.
-
-## Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Next.js | Frontend framework |
-| React | UI development |
-| TypeScript | Programming language |
-| CSS / Tailwind CSS | Styling |
-| Git | Version control |
-| GitHub | Repository and collaboration |
-
-## Project Scope
-
-The initial Minimum Viable Product (MVP) focuses on frontend development using Next.js and React.
-
-Mock data will be used to demonstrate the screens and user flow.
-
-Real backend integration, PDF processing, and AI-powered responses are planned for future development and are not included in the current milestone.
-
-## Project Structure
-
-```text
-ResearchMate/
-├── app/
-├── components/
-├── context/
-├── public/
-├── README.md
-├── PRODUCT-ASSUMPTIONS.md
-├── DESIGN-SYSTEM.md
-└── package.json
+```bash
+npm install
+npm run dev
 ```
 
-## Team Members
+Open `http://localhost:3000`. Sign in, upload a text-based PDF, and use the paper-specific analysis and learning tools. Scanned/image-only PDFs need OCR before they can be analysed; OCR is not provided by this application.
 
-This project is developed by a two-member student team.
+The extracted PDF text and generated learning materials are stored in the browser that uploaded the paper. If that browser's data is cleared or the student changes device, the PDF must be uploaded again. Firebase contains paper titles, filenames, and timestamps only.
 
+The literature survey queries OpenAlex for real indexed records. External bibliographic metadata is kept distinct from AI-generated interpretation; records without an indexed abstract are identified as unavailable.
 
+## Realtime Database security
 
-- Team Member 1: [Jiya Shetty]
-- Team Member 2: [Savi J Poonja]
-## Current Project Status
+`database.rules.json` restricts paper records to the authenticated owner and rejects unknown fields such as extracted document text. Before enabling student accounts in a deployed project, configure the Firebase CLI for the correct project and deploy the rules:
 
-- Product planning
-- Product assumptions
-- Wireframe preparation
-- UI design system
-- GitHub repository setup
+```bash
+firebase deploy --only database
+```
 
-## Future Enhancements
+The API routes validate Firebase ID tokens before processing documents or calling Gemini. The service-account credentials are not required by these routes.
 
-- Real PDF text extraction.
-- AI-powered research paper summarization.
-- Context-aware question answering.
-- Research paper history and saved documents.
-- Improved research content exploration.
+## Validation
 
----
+```bash
+npx tsc --noEmit
+npm run lint
+npm run build
+```
 
-**ResearchMate AI – Making Research Paper Learning Easier.**
+PDF extraction is performed server-side using the installed `pdf-parse` 2.4.5 package. Next.js externalizes its worker dependencies as required by the package's Next.js troubleshooting guide.

@@ -19,6 +19,12 @@
   margin-bottom: 32px;
 }
 
+.quickActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .heading {
   font-size: 32px;
   font-weight: 700;
@@ -46,6 +52,19 @@
 
 .uploadButton:hover {
   background: #172554;
+}
+
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 18px;
+  color: #0f766e;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .stats {
@@ -106,6 +125,57 @@
   gap: 20px;
 }
 
+.contentGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.sideColumn {
+  display: grid;
+  gap: 20px;
+}
+
+.sideCard,
+.continueLearning {
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.continueLearning {
+  margin-top: 30px;
+}
+
+.learningGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.learningCard {
+  display: grid;
+  gap: 8px;
+  padding: 18px;
+  color: #0f172a;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  line-height: 1.5;
+}
+
+.learningCard:hover {
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+
+.learningCard span {
+  color: #64748b;
+  font-size: 13px;
+}
+
 .paperCard {
   background: white;
   border: 1px solid #e2e8f0;
@@ -142,6 +212,64 @@
   margin-top: 4px;
 }
 
+.paperActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: auto;
+}
+
+.paperActions button,
+.error button {
+  padding: 7px 10px;
+  color: #334155;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.activityList {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activityList li {
+  display: grid;
+  gap: 5px;
+  color: #334155;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.activityList li a {
+  color: #1e3a8a;
+  font-weight: 600;
+}
+
+.activityList li span,
+.activityList li time {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.error {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+}
+
 .emptyState {
   background: white;
   border: 1px dashed #cbd5e1;
@@ -165,7 +293,21 @@
     grid-template-columns: 1fr;
   }
 
+  .contentGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .learningGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .heading {
     font-size: 26px;
+  }
+}
+
+@media (max-width: 460px) {
+  .learningGrid {
+    grid-template-columns: 1fr;
   }
 }

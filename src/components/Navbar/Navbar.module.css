@@ -48,6 +48,25 @@
   color: #1e3a8a;
 }
 
+.logoutButton {
+  padding: 7px 10px;
+  color: #1e3a8a;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.logoutError {
+  padding: 8px 6%;
+  color: #b91c1c;
+  background: #fef2f2;
+  font-size: 13px;
+}
+
 @media (max-width: 600px) {
   .navbar {
     padding: 16px 5%;
@@ -57,7 +76,7 @@
 
   .links {
     width: 100%;
-    gap: 18px;
+    gap: 14px;
     overflow-x: auto;
   }
 }

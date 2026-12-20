@@ -1,0 +1,237 @@
+.page {
+  min-height: 100vh;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.container {
+  width: min(1120px, 92%);
+  margin: 0 auto;
+  padding: 40px 0 64px;
+}
+
+.heading {
+  margin-bottom: 8px;
+  color: #1e3a8a;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.subtitle {
+  margin-bottom: 26px;
+  color: #64748b;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.workspaceCard,
+.resultCard {
+  margin-bottom: 22px;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.primaryButton,
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 17px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primaryButton {
+  color: #ffffff;
+  background: #1e3a8a;
+}
+
+.primaryButton:hover {
+  background: #172554;
+}
+
+.secondaryButton {
+  color: #0f766e;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+}
+
+.primaryButton:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+.notice,
+.error,
+.status {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-radius: 8px;
+  line-height: 1.6;
+}
+
+.notice {
+  color: #334155;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+}
+
+.error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.status {
+  color: #1e3a8a;
+  background: #eff6ff;
+}
+
+.resultCard h2,
+.workspaceCard h2 {
+  margin-bottom: 14px;
+  color: #1e3a8a;
+  font-size: 20px;
+}
+
+.resultCard h3 {
+  margin: 20px 0 8px;
+  color: #0f172a;
+  font-size: 16px;
+}
+
+.resultCard p,
+.resultCard li {
+  color: #475569;
+  line-height: 1.7;
+}
+
+.resultCard ul {
+  padding-left: 22px;
+}
+
+.material {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #334155;
+  font: inherit;
+  line-height: 1.75;
+}
+
+.slideGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.slideCard {
+  padding: 18px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.slideCard h3 {
+  margin: 0 0 12px;
+  color: #1e3a8a;
+  font-size: 16px;
+}
+
+.slideCard li {
+  margin: 7px 0;
+}
+
+.comparisonWrap {
+  overflow-x: auto;
+}
+
+.comparisonTable {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  background: #ffffff;
+}
+
+.comparisonTable th,
+.comparisonTable td {
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.55;
+}
+
+.comparisonTable th {
+  color: #1e3a8a;
+  background: #eff6ff;
+}
+
+.questionCard {
+  margin: 12px 0;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #ffffff;
+}
+
+.questionCard summary {
+  color: #0f172a;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.questionCard p {
+  margin-top: 10px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin: 12px 0;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field textarea,
+.field input,
+.field select {
+  width: 100%;
+  padding: 11px 12px;
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font: inherit;
+}
+
+.field textarea {
+  min-height: 140px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .heading {
+    font-size: 26px;
+  }
+
+  .slideGrid {
+    grid-template-columns: 1fr;
+  }
+}

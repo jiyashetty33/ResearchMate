@@ -7,6 +7,8 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    // The root TypeScript project excludes this separate, untracked nested app.
+    "ResearchMate/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
