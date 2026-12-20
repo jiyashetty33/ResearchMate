@@ -6,7 +6,12 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar/Navbar";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import styles from "./dashboard.module.css";
-import { getPapers, deletePaper, type ResearchPaper } from "@/lib/papers";
+import {
+  getPapers,
+  deletePaper,
+  updatePaper,
+  type ResearchPaper,
+} from "@/lib/papers";
 
 export default function DashboardPage() {
   const [papers, setPapers] = useState<ResearchPaper[]>([]);
@@ -32,9 +37,31 @@ export default function DashboardPage() {
 
     try {
       await deletePaper(paperId);
-      setPapers((current) => current.filter((paper) => paper.id !== paperId));
+      setPapers((current) =>
+        current.filter((paper) => paper.id !== paperId)
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete paper.");
+    }
+  }
+
+  async function handleEdit(paper: ResearchPaper) {
+    const newTitle = window.prompt("Enter the new paper title:", paper.title);
+
+    if (newTitle === null || !newTitle.trim()) return;
+
+    try {
+      await updatePaper(paper.id, { title: newTitle.trim() });
+
+      setPapers((current) =>
+        current.map((item) =>
+          item.id === paper.id
+            ? { ...item, title: newTitle.trim(), updatedAt: Date.now() }
+            : item
+        )
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update paper.");
     }
   }
 
@@ -127,6 +154,14 @@ export default function DashboardPage() {
                       <Link href="/analysis" className={styles.paperLink}>
                         View Analysis →
                       </Link>
+
+                      <button
+                        type="button"
+                        onClick={() => handleEdit(paper)}
+                        style={{ marginLeft: "16px" }}
+                      >
+                        Edit
+                      </button>
 
                       <button
                         type="button"
