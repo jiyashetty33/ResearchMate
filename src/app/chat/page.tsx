@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, FormEvent, useRef, useEffect } from "react";
@@ -14,6 +13,9 @@ interface Message {
 
 export default function ChatPage() {
   const [question, setQuestion] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 1,
@@ -26,13 +28,14 @@ export default function ChatPage() {
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, isLoading, error]);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const trimmedQuestion = question.trim();
-    if (!trimmedQuestion) return;
+
+    if (!trimmedQuestion || isLoading) return;
 
     const userMessage: Message = {
       id: Date.now(),
@@ -40,14 +43,45 @@ export default function ChatPage() {
       text: trimmedQuestion,
     };
 
-    const aiMessage: Message = {
-      id: Date.now() + 1,
-      sender: "ai",
-      text: "Thanks for your question! This is a demonstration response. In the full version of ResearchMate AI, an AI model will analyse your research paper and provide an answer based on its actual content.",
-    };
-
-    setMessages((previous) => [...previous, userMessage, aiMessage]);
+    setMessages((previous) => [...previous, userMessage]);
     setQuestion("");
+    setIsLoading(true);
+    setError("");
+
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ question: trimmedQuestion }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to get a response.");
+      }
+
+      const aiMessage: Message = {
+        id: Date.now() + 1,
+        sender: "ai",
+        text:
+          typeof data.answer === "string"
+            ? data.answer
+            : JSON.stringify(data.answer),
+      };
+
+      setMessages((previous) => [...previous, aiMessage]);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong. Please try again."
+      );
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -66,7 +100,7 @@ export default function ChatPage() {
             <div className={styles.aiIcon}>AI</div>
             <div>
               <h2 className={styles.headerTitle}>ResearchMate Assistant</h2>
-              <p className={styles.headerStatus}>Demo assistant</p>
+              <p className={styles.headerStatus}>Gemini AI connected</p>
             </div>
           </header>
 
@@ -86,6 +120,19 @@ export default function ChatPage() {
                 {message.text}
               </div>
             ))}
+
+            {isLoading && (
+              <div className={`${styles.message} ${styles.aiMessage}`}>
+                ResearchMate AI is thinking...
+              </div>
+            )}
+
+            {error && (
+              <div className={`${styles.message} ${styles.aiMessage}`}>
+                Error: {error}
+              </div>
+            )}
+
             <div ref={messagesEndRef} />
           </div>
 
@@ -102,17 +149,12 @@ export default function ChatPage() {
             <button
               className={styles.sendButton}
               type="submit"
-              disabled={!question.trim()}
+              disabled={!question.trim() || isLoading}
             >
-              Send
+              {isLoading ? "Sending..." : "Send"}
             </button>
           </form>
         </section>
-
-        <div className={styles.demoNote}>
-          <strong>Demo notice:</strong> Chat currently uses sample responses.
-          It is not connected to a real AI model or uploaded PDF.
-        </div>
 
         <Link href="/dashboard" className={styles.backLink}>
           ← Back to Dashboard
