@@ -15,6 +15,7 @@ const defaultItems: NavbarItem[] = [
   { label: "Dashboard", href: "/dashboard" },
   { label: "Upload", href: "/upload" },
   { label: "Analysis", href: "/analysis" },
+  { label: "Explore Papers", href: "/papers" },
   { label: "Chat", href: "/chat" },
 ];
 

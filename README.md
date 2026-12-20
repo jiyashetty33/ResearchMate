@@ -79,9 +79,10 @@ ResearchMate/
 
 This project is developed by a two-member student team.
 
-- Team Member 1: Jiya Shetty
-- Team Member 2: Savi J Poonja
 
+
+- Team Member 1: [Jiya Shetty]
+- Team Member 2: [Savi J Poonja]
 ## Current Project Status
 
 - Product planning
